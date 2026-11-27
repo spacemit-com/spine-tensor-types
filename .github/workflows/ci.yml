@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 SpacemiT. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  linux_native:
+    name: ${{ matrix.compiler }} (${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ g++, clang++ ]
+        build_type: [ Debug, Release ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        if: matrix.compiler == 'clang++'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test (unit + samples + compile_fail)
+        run: ctest --test-dir build --output-on-failure
+
+  riscv64_zfh_cross:
+    name: riscv64-linux-gnu-g++ (-march=rv64gc_zfh)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install RISC-V cross-compiler & QEMU user-mode
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-riscv64-linux-gnu qemu-user
+
+      - name: Configure
+        run: |
+          cmake -S . -B build-rv64 \
+            -DCMAKE_SYSTEM_NAME=Linux \
+            -DCMAKE_SYSTEM_PROCESSOR=riscv64 \
+            -DCMAKE_CXX_COMPILER=riscv64-linux-gnu-g++ \
+            -DCMAKE_CXX_FLAGS="-march=rv64gc_zfh -mabi=lp64d" \
+            -DCMAKE_CROSSCOMPILING_EMULATOR="qemu-riscv64;-cpu;rv64,zfh=true;-L;/usr/riscv64-linux-gnu" \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-rv64 -j
+
+      - name: Test (unit + samples + compile_fail under QEMU)
+        run: ctest --test-dir build-rv64 --output-on-failure

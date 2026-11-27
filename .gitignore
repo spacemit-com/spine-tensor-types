@@ -1,0 +1,20 @@
+# Build directories
+build/
+build-*/
+out/
+
+# IDE & Editor
+.vscode/
+.idea/
+.cache/
+*.swp
+*.swo
+compile_commands.json
+
+# CMake artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+Testing/
