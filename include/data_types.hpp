@@ -8,8 +8,7 @@
 #include <type_traits>
 
 // ============================================================================
-// Global-namespace scalar & sub-byte packed types (drop-in compatible with
-// spine-kernel's spe_kernel_data_types.h)
+// Global-namespace scalar & sub-byte packed types
 // ============================================================================
 struct uint4x2_t {
     uint8_t val{ 0 };

@@ -18,7 +18,7 @@ English | [简体中文](README_zh.md)
 
 `spine-tensor-types` (`namespace mlir::speir`) is a lightweight, zero-runtime-overhead C++17 header-only library that encodes **multi-level tiled memory layouts**, **sub-byte packed quantization types**, and **block-scale metadata (SoA & AoS)** directly into the C++ type system.
 
-It is designed for high-performance GEMM/LLM micro-kernels (x86, ARM, RISC-V RVV/Zfh) and acts as a drop-in replacement for `spe_kernel_data_types.h`.
+It is designed for high-performance GEMM/LLM micro-kernels across x86, ARM, and RISC-V (RVV/Zfh).
 
 ## ✨ Key Highlights
 
@@ -133,7 +133,7 @@ static_assert(SuperBlock_Q4::tile_bytes == 138 && SuperBlock_Q4::logical_tile_c 
 | Type (`mlir::speir`) | Global Compat Alias | Size | `pack_factor` | Notes |
 | :--- | :--- | :---: | :---: | :--- |
 | `fp16_t` | `::_spe_fp16_` | 2 B | 1 | `_Float16` under `__riscv && __riscv_zfh`; IEEE-754 software struct otherwise |
-| `bf16_t` | `::_spe_bf16_` | 2 B | 1 | Drop-in compatible with `spe_kernel_data_types.h` |
+| `bf16_t` | `::_spe_bf16_` | 2 B | 1 | 16-bit brain floating-point storage type |
 | `uint4x2_t` | `::uint4x2_t` | 1 B | 2 | Unsigned 4-bit pair with `low()`, `high()`, `pack()`, `from_bits()` |
 | `int4x2_t` | `::int4x2_t` | 1 B | 2 | Signed 4-bit two's-complement pair (`[-8, 7]`) with `low()`, `high()`, `pack()` |
 | `fp8_e4m3_t` | — | 1 B | 1 | Distinct strong type (cannot implicitly mix with `fp8_e5m2_t`) |

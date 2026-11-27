@@ -18,7 +18,7 @@
 
 `spine-tensor-types`（`namespace mlir::speir`）是一个轻量级、零运行期开销的 C++17 Header-Only 类型库，将 **多层折叠分块布局（Tiled Layout）**、**亚字节打包量化类型** 与 **块缩放元数据（SoA & AoS）** 直接编码进 C++ 编译期类型系统中。
 
-它面向高性能 GEMM / LLM 微内核（x86、ARM、RISC-V RVV/Zfh），并可直接替代 `spe_kernel_data_types.h`。
+它面向 x86、ARM、RISC-V（RVV/Zfh）平台的高性能 GEMM / LLM 微内核开发。
 
 ## ✨ 核心特性
 
@@ -132,7 +132,7 @@ static_assert(SuperBlock_Q4::tile_bytes == 138 && SuperBlock_Q4::logical_tile_c 
 | 类型（`mlir::speir`） | 全局兼容别名 | 字节数 | `pack_factor` | 说明 |
 | :--- | :--- | :---: | :---: | :--- |
 | `fp16_t` | `::_spe_fp16_` | 2 B | 1 | `__riscv && __riscv_zfh` 下为 `_Float16`，其余平台为 IEEE-754 软实现 |
-| `bf16_t` | `::_spe_bf16_` | 2 B | 1 | 与 `spe_kernel_data_types.h` 无缝兼容 |
+| `bf16_t` | `::_spe_bf16_` | 2 B | 1 | 16-bit BFloat16 标量存储类型 |
 | `uint4x2_t` | `::uint4x2_t` | 1 B | 2 | 无符号 4-bit 双打包，内置 `low()` / `high()` / `pack()` / `from_bits()` |
 | `int4x2_t` | `::int4x2_t` | 1 B | 2 | 有符号 4-bit 补码双打包（`[-8, 7]`），内置 `low()` / `high()` / `pack()` |
 | `fp8_e4m3_t` | — | 1 B | 1 | 独立强类型（不可与 `fp8_e5m2_t` 隐式混用） |
